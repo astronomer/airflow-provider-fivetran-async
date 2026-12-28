@@ -37,8 +37,8 @@ pip install uv
 # Fall back to unconstrained rather than fail outright, but warn loudly: this drops every pin
 # --constraint exists for, for any failure reason, and the lane then floats to the newest
 # transitive deps (e.g. a new cryptography release broke an unconstrained Airflow 3.0 lane).
-# Do not add a matrix cell that relies on this fallback; if the warning appears in CI, treat it
-# as a sign that the lane is unsupported or its constraints file needs attention.
+# A lane that relies on this fallback is unpinned; if the warning appears in CI, check whether
+# the lane is supported or its constraints file has been published.
 if ! uv pip install --constraint "${CONSTRAINTS_URL}" "apache-airflow==${INSTALL_AIRFLOW_VERSION}"; then
   echo "::warning::Constrained install failed for apache-airflow==${INSTALL_AIRFLOW_VERSION} / Python ${PYTHON_VERSION} (constraints file may not match this Python version, or may not exist yet); falling back to an unconstrained install, which reintroduces unpinned transitive deps for this lane"
   uv pip install "apache-airflow==${INSTALL_AIRFLOW_VERSION}"
