@@ -32,11 +32,13 @@ CONSTRAINTS_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${
 
 # Install Airflow
 pip install uv
-# Some constraints files don't match what the release actually supports for a given Python
-# version (e.g. constraints-3.0.0/constraints-3.13.txt requires termcolor<3.0, which conflicts
-# with apache-airflow-core==3.0.0 itself -- Airflow 3.0.0 never shipped Python 3.13 support).
+# A constraints file can be missing or unusable for a given Airflow/Python pair: it may not be
+# published yet right after a release, or it may not match what the release supports.
 # Fall back to unconstrained rather than fail outright, but warn loudly: this drops every pin
-# --constraint exists for, for any failure reason, not just this one known case.
+# --constraint exists for, for any failure reason, and the lane then floats to the newest
+# transitive deps (e.g. a new cryptography release broke an unconstrained Airflow 3.0 lane).
+# Do not add a matrix cell that relies on this fallback; if the warning appears in CI, treat it
+# as a sign that the lane is unsupported or its constraints file needs attention.
 if ! uv pip install --constraint "${CONSTRAINTS_URL}" "apache-airflow==${INSTALL_AIRFLOW_VERSION}"; then
   echo "::warning::Constrained install failed for apache-airflow==${INSTALL_AIRFLOW_VERSION} / Python ${PYTHON_VERSION} (constraints file may not match this Python version, or may not exist yet); falling back to an unconstrained install, which reintroduces unpinned transitive deps for this lane"
   uv pip install "apache-airflow==${INSTALL_AIRFLOW_VERSION}"
